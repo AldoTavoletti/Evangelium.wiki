@@ -1,277 +1,273 @@
 # Struttura dei pacchetti, Funzionalità e Responsabilità
 
-Questa pagina descrive la struttura logica del progetto Evangelium, con particolare attenzione alle funzionalità implementate e ai ruoli dei componenti principali. L’obiettivo è fornire una lettura chiara del sistema, senza scendere nel dettaglio di ogni singola classe, ma evidenziando la responsabilità di ciascun layer e il modo in cui essi cooperano per costruire l’applicazione.
+Questa pagina descrive la struttura logica del progetto Evangelium, con particolare attenzione alle funzionalità implementate e alle responsabilità dei componenti principali. L’obiettivo è fornire una lettura chiara del sistema, senza scendere nei dettagli inutili di ogni singola classe, ma evidenziando i ruoli che ciascun layer svolge all’interno dell’applicazione. È anche possibile consultare i javadocs all'interno del codice.
 
 ## Struttura dei pacchetti
 
-### `it.unicam.cs.mpgc.rpg129852`
-Questo è il package radice del progetto e contiene il punto di ingresso dell’applicazione.
-
-- `Main`: classe principale dell’applicazione JavaFX. Avvia il sistema creando un `AppAssembler` e chiamando il metodo `assembleAndRun(primaryStage)`.
-
-Responsabilità:
-- avviare il runtime JavaFX;
-- iniziare il bootstrapping dell’intera applicazione.
+* `Main`: classe principale dell’applicazione JavaFX; avvia il sistema chiamando `AppAssembler`.
 
 ### `bootstrap`
-Questo pacchetto contiene il punto di composizione del sistema, ovvero il luogo in cui vengono create e collegate tutte le dipendenze dell’applicazione.
 
-- `AppAssembler`: vero Composition Root del progetto. Qui vengono creati i repository, i cataloghi, i session manager, i servizi e i controller, e viene inizializzata la prima scena.
-- `ControllerFactory`: factory personalizzata per creare controller JavaFX con dipendenze esterne.
-- `DomainFactory`: costruisce i service del dominio, come partita, livelli e gameplay.
-- `InfrastructureFactory`: costruisce la configurazione di Gson, i repository e i registry delle risorse JSON.
+Questo pacchetto ospita il punto di ingresso dell’applicazione e la costruzione del grafo delle dipendenze.
 
-Responsabilità:
-- centralizzare la creazione delle dipendenze;
-- ridurre l’accoppiamento tra i vari layer;
-- migliorare la testabilità del sistema;
-- garantire che l’applicazione sia costruita in un unico punto noto.
+* `AppAssembler`: assemblatore principale, funge da Composition Root. Qui si costruiscono repository, service, cataloghi, session manager, controller factory e router.
+* `DomainFactory`: crea i servizi del dominio, come partite, livelli e gameplay.
+* `InfrastructureFactory`: crea la configurazione di Gson, i repository e i registry per le risorse JSON.
+* `ControllerFactory`: factory personalizzata per creare i controller JavaFX con dipendenze esterne.
+
+Responsabilità: centralizzare la configurazione del sistema per garantire che tutte le dipendenze siano istanziate in un punto unico, migliorando la testabilità e riducendo l’accoppiamento.
 
 ### `model`
-Questo package raccoglie il dominio puro del gioco: entità e concetti di business non dipendenti da JavaFX.
 
-Classi più importanti:
-
-- `Game`: rappresenta una partita completa, con nome del salvataggio e stato attuale.
-- `GameState` e `GameStateImpl`: definiscono lo stato della partita, inclusi inventario, punteggi dei livelli e virtù accumulate.
-- `DiscipleData`: contiene nome, ordine religioso, aspetto e stato morale del personaggio.
-- `Inventory` e `InventoryImpl`: rappresentano i libri e gli oggetti posseduti dal discepolo.
-- `Job`: enum che rappresenta l’ordine religioso scelto.
-- `Level`: modello di un livello, composto da metadati e scenario.
-- `Score`: punteggio di completamento di un livello, con virtù e stato di riuscita.
-- `Virtues`: record con i tre valori di Fede, Speranza e Carità.
-
-Responsabilità:
-- descrivere gli oggetti del dominio;
-- modellare la logica di business del gioco;
-- tenere il modello indipendente da UI e persistenza.
-
-### `service`
-Il package `service` contiene la logica applicativa in forma di casi d’uso. È il layer che coordina le operazioni del gioco.
-
-Sotto-pacchetti principali:
-
-#### `service.game`
-- `GameStarter`: contratto per l’avvio di una nuova partita.
-- `GameStarterImpl`: crea una partita, valida il nome di salvataggio e imposta il gioco come sessione attiva.
-- `GameFactory`: factory per la costruzione del modello `Game`.
-- `GameFactoryImpl`: implementazione concreta della creazione del gioco.
-
-Responsabilità:
-- inizializzare una nuova sessione di gioco;
-- validare e risolvere il nome di salvataggio;
-- collegare la partita al contesto attivo dell’applicazione.
-
-#### `service.level.gameplay`
-- `GameplayService`: contratto per gestire una sessione di gameplay attiva.
-- `GameplayServiceImpl`: gestisce le fasi del livello, raccoglie le risposte e valuta il successo.
-- `LevelEngine`: definisce il comportamento di avanzamento tra le fasi.
-- `LevelEngineImpl`: itera attraverso le fasi di un livello.
-- `LevelRewardsCalculator`: calcola la ricompensa finale.
-- `LevelRewardsCalculatorImpl`: assegna ricompense massime, parziali o nulle in base alla qualità delle risposte.
-- `LevelStarter`: contratto per avviare un livello.
-- `LevelStarterImpl`: carica lo scenario e lo rende attivo.
-- `LevelSaver`: salva il risultato di un livello.
-- `LevelSaverImpl`: persiste il punteggio del livello nella partita.
-- `ScriptureCatalog` e `ScriptureCatalogImpl`: catalogano le citazioni scritturali e i riferimenti disponibili.
-
-Responsabilità:
-- gestire il ciclo di un livello;
-- valutare le scelte del giocatore;
-- calcolare i risultati e il progresso di gioco.
-
-#### `service.level.menu`
-- `LevelBrowserService`: contratto per la navigazione e la selezione dei livelli.
-- `LevelBrowserServiceImpl`: determina i livelli sbloccati e gestisce le informazioni del catalogo.
-- `LevelCatalog`: catalogo dei livelli.
-- `LevelCatalogImpl`: carica dal JSON i metadati dei livelli.
-
-Responsabilità:
-- rendere disponibili i livelli al menu del giocatore;
-- controllare i requisiti di accesso e i prerequisiti di gioco.
-
-#### `service.shop`
-- `ShopService`: contratto per l’acquisto dei testi.
-- `ShopServiceImpl`: verifica se il giocatore ha abbastanza virtù, controlla l’inventario e applica la transazione.
-
-Responsabilità:
-- gestire l’economia interna del gioco;
-- consentire l’acquisto dei libri necessari per sbloccare contenuti e livelli.
-
-#### `service.summary`
-- `SummaryService`
-- `SummaryServiceImpl`
-- `StatsService`
-- `StatsServiceImpl`
-
-Responsabilità:
-- costruire il riepilogo delle prestazioni del giocatore;
-- calcolare statistiche e risultati globali.
-
-#### `service.disciple`
-- `DiscipleProfileService`
-- `DiscipleProfileServiceImpl`
-
-Responsabilità:
-- fornire l’accesso ai dati del personaggio attivo;
-- gestire il profilo del discepolo in sessione.
-
-#### `service.save`
-Contiene la logica per validare e risolvere il nome dei salvataggi.
-
-Responsabilità:
-- evitare collisioni tra file di salvataggio;
-- validare la sintassi dei nomi;
-- gestire casi di esistenza o overwrite.
-
-### `context`
-Questo package gestisce lo stato in memoria durante l’esecuzione del gioco.
-
-- `GameProvider`: fornisce accesso in sola lettura al gioco attivo.
-- `GameSessionManager`: estende `GameProvider` e aggiunge la capacità di impostare o svuotare la sessione.
-- `GameContextImpl`: implementazione concreta del contesto di gioco.
-- `LevelProvider`: fornisce accesso in sola lettura al livello attivo.
-- `LevelSessionManager`: estende `LevelProvider` e consente di impostare il livello corrente.
-- `LevelContextImpl`: implementazione concreta del contesto di livello.
-
-Responsabilità:
-- mantenere lo stato attivo del gioco e del livello;
-- separare i dati in sessione da quelli persistiti;
-- permettere ai servizi di lavorare sul contesto corrente in modo coerente.
-
-### `controller`
-Il package `controller` contiene i controller JavaFX. Essi coordinano la vista con il resto del sistema.
-
-Sotto-pacchetti:
-
-- `controller.menu`
-  - `MainMenuController`
-  - `DiscipleCreationController`
-  - `LoadGameController`
-
-- `controller.session`
-  - `GameplayController`
-  - `PlayerMenuController`
-  - `ShopController`
-  - `SummaryController`
-  - `DiscipleHeaderController`
-
-Responsabilità:
-- gestire gli eventi della UI;
-- invocare i service del dominio;
-- aggiornare la scena e i componenti visivi;
-- orchestrare il flusso del gioco senza contenere business logic.
-
-In altre parole, i controller sono una semplice interfaccia di comunicazione tra la vista e la logica applicativa: ricevono input, delegano operazioni e mostrano i risultati.
-
-### `navigation`
-Questo package gestisce la navigazione tra le schermate.
-
-- `ViewRoute`: enum con le rotte della UI.
-- `ViewRouter`: interfaccia per il cambio scena.
-- `SceneManager`: implementazione JavaFX della navigazione, che carica i file FXML tramite `FXMLLoader`.
-
-Responsabilità:
-- gestire il cambio di schermata;
-- separare la logica di routing dalla logica di gioco;
-- evitare che i controller conoscano direttamente i dettagli di JavaFX.
-
-### `persistence`
-Package dedicato alla persistenza e ai meccanismi di input/output.
-
-- `ResourceRegistry`: contratto generico per leggere risorse da file JSON.
-- `ResourceRegistryImpl`: implementazione concreta che carica e memorizza le risorse.
-- `GameRepository`: contratto per persistire e recuperare le partite.
-- `JsonGameRepository`: implementazione concreta basata su file JSON nel filesystem.
-- `AvailableSavesProvider`: fornisce la lista dei salvataggi disponibili.
-- `SaveCorruptedException`
-- `GameStorageException`
-- `SaveNotFoundException`
-
-Responsabilità:
-- serializzare e deserializzare i dati del gioco;
-- salvare e recuperare i progressi del giocatore;
-- leggere i contenuti narrativi e i dati di configurazione dal filesystem o dal classpath.
-
-### `dto`
-Il package `dto` contiene i Data Transfer Object usati per deserializzare i file JSON e rappresentare i dati in ingresso.
+Costituisce il nucleo del dominio applicativo. Questo pacchetto ospita le entità di gioco e i concetti fondamentali della logica di business.
 
 Classi principali:
 
-- `Book`
-- `DiscipleAsset`
-- `LevelMetadata`
-- `LevelScenario`
-- `LevelPhase`
-- `DiscipleResponse`
-- `PhaseAnswer`
-- `ScriptureResource`
-- `Resource`
+* `Game`: rappresenta una partita completa, includendo il `saveName` e il `GameState`.
+* `GameState` e `GameStateImpl`: gestiscono lo stato della partita, includendo l'inventario, i punteggi dei livelli e il profilo del discepolo.
+* `DiscipleData`: rappresenta il profilo del discepolo: nome, ordine religioso, aspetto e virtù.
+* `Inventory` e `InventoryImpl`: modellano il bagaglio del giocatore, ovvero i testi sacri posseduti.
+* `Job`: enumerazione che rappresenta l’ordine religioso scelto dal discepolo.
+* `Level`: rappresenta un livello completo, composto dai metadati e dallo scenario narrativo.
+* `Score`: punteggio ottenuto in un livello, che racchiude le `Virtues` e lo stato di completamento.
+* `Virtues`: record che incapsula i punti di Fede, Speranza e Carità.
 
 Responsabilità:
-- modellare i dati provenienti da file esterni;
-- consentire la lettura strutturata di contenuti come livelli, testi e scenari.
+
+* rappresentare lo stato del sistema;
+* definire le regole di dominio del gioco;
+* isolare il codice applicativo da JavaFX e dal file system.
+
+### `service`
+
+Pacchetto delle operazioni applicative: qui risiedono i servizi che orchestrano i casi d’uso.
+
+Sotto-pacchetti principali:
+
+* `service.game`
+* `GameStarter`: interfaccia per l’inizio di una nuova partita.
+* `GameStarterImpl`: crea la partita, valida il nome di salvataggio e imposta il gioco corrente.
+* `GameFactory`: crea l’oggetto `Game` iniziale.
+* `GameFactoryImpl`: implementa la creazione concreta del gioco.
+
+
+* `service.level.gameplay`
+* `GameplayService`: definisce il contratto del gameplay attivo nel livello.
+* `GameplayServiceImpl`: gestisce il ciclo di una partita in corso, memorizza le risposte e valuta la riuscita del livello.
+* `LevelEngine`: gestisce l’iterazione tra le fasi di un livello.
+* `LevelEngineImpl`: itera sequenzialmente le fasi di un livello.
+* `LevelRewardsCalculator`: calcola i punti ottenuti in base alle risposte.
+* `LevelRewardsCalculatorImpl`: assegna ricompense (massime, parziali o nulle) in base alla qualità delle scelte del giocatore.
+* `LevelStarter`: avvia un livello.
+* `LevelStarterImpl`: carica lo scenario e imposta il livello corrente.
+* `LevelSaver`: salva il risultato di un livello.
+* `LevelSaverImpl`: salva il punteggio di un livello all'interno della partita corrente.
+* `ScriptureCatalog` e `ScriptureCatalogImpl`: catalogano le citazioni sacre e i riferimenti scritturali.
+
+
+* `service.level.menu`
+* `LevelBrowserService`: espone i livelli disponibili e il loro stato (es. sbloccato/bloccato).
+* `LevelBrowserServiceImpl`: permette di sfogliare i livelli e visualizzarne i dettagli.
+* `LevelCatalog`: catalogo dei livelli.
+* `LevelCatalogImpl`: carica i metadati dei livelli dai file JSON.
+
+
+* `service.shop`
+* `ShopService`: contratto per l’acquisto dei libri.
+* `ShopServiceImpl`: verifica i testi già posseduti, detrae il costo in virtù e aggiorna l’inventario.
+
+
+* `service.summary`
+* `SummaryService` e `SummaryServiceImpl`: costruiscono il riepilogo da mostrare al termine di tutti i livelli.
+* `StatsService` e `StatsServiceImpl`: calcolano le statistiche globali e i risultati dei livelli.
+
+
+* `service.disciple`
+* `DiscipleProfileService`: interfaccia di accesso ai dati del personaggio corrente.
+* `DiscipleProfileServiceImpl`: recupera e gestisce il profilo del discepolo.
+
+
+* `service.save`
+* componenti dedicati alla validazione e alla risoluzione dei nomi dei salvataggi.
+
+
+
+Responsabilità:
+
+* implementare i casi d’uso dell’applicazione;
+* mantenere il dominio pulito e indipendente dai dettagli della UI e della persistenza;
+* coordinare i servizi, i cataloghi e i manager di sessione.
+
+### `context`
+
+Pacchetto che gestisce lo stato del gioco in memoria durante l'esecuzione.
+
+* `GameProvider`: interfaccia di sola lettura per il gioco corrente.
+* `GameSessionManager`: interfaccia di scrittura per il gioco corrente.
+* `GameContextImpl`: implementazione concreta del contesto di gioco.
+* `LevelProvider`: interfaccia di sola lettura per il livello corrente.
+* `LevelSessionManager`: interfaccia di scrittura per il livello corrente.
+* `LevelContextImpl`: implementazione concreta del contesto di livello.
+
+Responsabilità:
+
+* gestire il contesto attivo durante una sessione;
+* centralizzare l'accesso allo stato del gioco e del livello;
+* consentire ai servizi di operare sullo stato corrente evitando il passaggio continuo di oggetti tra i vari layer.
+
+### `controller`
+
+Pacchetto dedicato ai controller delle schermate JavaFX.
+
+Sotto-pacchetti:
+
+* `controller.menu`
+* `MainMenuController`
+* `DiscipleCreationController`
+* `LoadGameController`
+
+
+* `controller.session`
+* `GameplayController`
+* `PlayerMenuController`
+* `ShopController`
+* `SummaryController`
+* `DiscipleHeaderController`
+
+
+
+Responsabilità:
+
+* reagire agli eventi generati dall'interfaccia utente;
+* interrogare lo stato dei servizi e dei manager di sessione;
+* delegare l'esecuzione della logica di business ai servizi competenti;
+* aggiornare la vista senza mai inglobare logica applicativa.
+
+I controller fungono esclusivamente da intermediari: ricevono gli input dell'utente, orchestrano le chiamate al dominio e riflettono i mutamenti di stato sui componenti visivi.
+
+### `navigation`
+
+Pacchetto dedicato al routing e alla gestione delle schermate.
+
+* `ViewRoute`: enumerazione delle rotte (schermate) dell'interfaccia utente.
+* `ViewRouter`: interfaccia per il cambio scena.
+* `SceneManager`: implementazione JavaFX del router. Carica i file FXML e imposta il controller tramite `FXMLLoader`.
+
+Responsabilità:
+
+* gestire la navigazione tra le schermate;
+* evitare che i controller conoscano i dettagli implementativi di JavaFX e le logiche di caricamento delle viste.
+
+### `persistence`
+
+Pacchetto dedicato alla persistenza e all'I/O dei dati.
+
+* `ResourceRegistry`: contratto generico per la lettura delle risorse dai file JSON.
+* `ResourceRegistryImpl`: implementazione concreta che carica e memorizza in cache le risorse.
+* `GameRepository`: interfaccia per il salvataggio e il caricamento delle partite.
+* `JsonGameRepository`: implementazione concreta basata su file JSON memorizzati nel file system.
+* `AvailableSavesProvider`: interfaccia per il recupero della lista dei salvataggi disponibili.
+* `SaveCorruptedException`, `GameStorageException`, `SaveNotFoundException`: eccezioni di dominio specifiche per la persistenza.
+
+Responsabilità:
+
+* serializzare e deserializzare i dati;
+* gestire la memorizzazione e il recupero dei file di salvataggio;
+* leggere i dati di gioco e i contenuti narrativi dalle risorse locali o dal classpath.
+
+### `dto`
+
+Pacchetto dei dati trasferiti tra i layer e dei record utilizzati per la deserializzazione dei JSON.
+
+Classi principali:
+
+* `Book`
+* `DiscipleAsset`
+* `LevelMetadata`
+* `LevelScenario`
+* `LevelPhase`
+* `DiscipleResponse`
+* `PhaseAnswer`
+* `ScriptureResource`
+* `Resource`
+
+Responsabilità:
+
+* modellare i dati letti dai file strutturati in JSON;
+* rappresentare i Data Transfer Object (DTO) che verranno successivamente mappati negli oggetti della logica applicativa.
 
 ### `ui`
-Package con componenti grafici riutilizzabili.
 
-- `CategoryButtonComponent`
-- `LevelCardNode`
-- `LevelDetailsNode`
-- `ScripturePopup`
-- `SaveRowComponent`
-- `BookRowComponent`
-- `FeedbackAnimator`
-- `AlertHelper`
+Pacchetto contenente i componenti visivi personalizzati per JavaFX.
+
+* `CategoryButtonComponent`
+* `LevelCardNode`
+* `LevelDetailsNode`
+* `ScripturePopup`
+* `SaveRowComponent`
+* `BookRowComponent`
+* `FeedbackAnimator`
+* `AlertHelper`
 
 Responsabilità:
-- costruire widget JavaFX personalizzati;
-- ridurre la duplicazione di codice nella UI;
-- aumentare la leggibilità delle schermate complesse.
+
+* costruire widget e controlli riutilizzabili per l'interfaccia utente;
+* ridurre la duplicazione del codice nel layer grafico;
+* aumentare la leggibilità e la modularità del codice JavaFX.
 
 ### `util`
-Package di utility e supporto trasversale.
 
-- `CircularListNavigator` e `CircularListNavigatorImpl`
-- `ImageUtils`
-- `SyntaxValidator`
-- `SaveNameSyntaxValidator`
-- `SaveNameResolver` e `SaveNameResolverImpl`
-- `SaveNameFallbackProvider` e `SaveNameFallbackProviderImpl`
+Pacchetto di classi di supporto e utilità generiche.
 
-Responsabilità:
-- supportare la validazione dei dati;
-- gestire la navigazione ciclica;
-- gestire nomi di salvataggio e utilità grafiche.
-
-## Risorse e contenuti
-
-La cartella `src/main/resources` contiene i contenuti del gioco, separati dal codice.
-
-- `view/...`: file FXML delle schermate.
-- `css/...`: fogli di stile JavaFX.
-- `images/...`: immagini statiche.
-- `data/books.json`: catalogo dei testi sacri.
-- `data/levels_metadata.json`: metadati e requisiti dei livelli.
-- `data/scripture.json`: citazioni e riferimenti sacri.
-- `data/scenarios/...`: dialoghi e risposte degli NPC per ogni livello.
+* `CircularListNavigator` e `CircularListNavigatorImpl`
+* `ImageUtils`
+* `SyntaxValidator`
+* `SaveNameSyntaxValidator`
+* `SaveNameResolver`, `SaveNameResolverImpl`
+* `SaveNameFallbackProvider`, `SaveNameFallbackProviderImpl`
 
 Responsabilità:
-- separare il contenuto narrativo dalla logica applicativa;
-- rendere il progetto facilmente estendibile tramite file di dati;
-- favorire un design dichiarativo, in cui il contenuto è configurato a dati e non scritto direttamente nel codice.
+
+* supportare funzionalità trasversali, tra cui la validazione degli input, la navigazione ciclica, il calcolo dei nomi di salvataggio e la gestione ottimizzata delle immagini.
+
+### `resources` e Data-Driven Design
+
+La cartella `src/main/resources` non contiene codice eseguibile, ma ospita il nucleo dei contenuti narrativi e visivi, concretizzando un approccio architetturale Data-Driven.
+
+Struttura principale:
+
+* `view/...`: contiene i file fxml.
+* `images/...`: contiene le immagini png.
+* `gif/...`: contiene le gif.
+* `fonts/...`: contiene i font dell'applicazione.
+* `css/...`: contiene i fogli di stile.
+* `data/books.json`: definisce il catalogo dei testi sacri sbloccabili.
+* `data/levels_metadata.json`: stabilisce l'elenco dei livelli, i requisiti di accesso e le ricompense previste.
+* `data/scripture.json`: funge da database per le citazioni sacre e i riferimenti scritturali.
+* `data/scenarios/...`: cartella contenente i file JSON che delineano i complessi alberi di dialogo e le risposte degli NPC per ogni specifico incontro.
+
+Responsabilità:
+
+* separare nettamente il contenuto narrativo dalla logica di programmazione;
+* consentire l'espansione del gioco (aggiunta di nuovi livelli, dialoghi o libri) modificando esclusivamente i file di testo, senza alcuna necessità di ricompilare il codice sorgente.
 
 ## Funzionalità implementate
 
-Il progetto implementa un insieme coerente di funzionalità:
+Il sistema, attraverso la sinergia dei pacchetti appena descritti, implementa le seguenti macro-funzionalità:
 
-- creazione del personaggio con nome, aspetto e ordine religioso;
-- gestione di una partita, con salvataggio e caricamento dello stato;
-- navigazione tra menu e schermate;
-- gestione di livelli narrativi a più fasi;
-- valutazione delle risposte e determinazione del successo o del fallimento del livello;
-- assegnazione di ricompense in termini di Fede, Speranza e Carità;
-- sistema di negozio per l’acquisto di testi sacri;
-- sblocco dei livelli in base ai libri posseduti;
-- calcolo di statistiche del giocatore e riepilogo della partita;
-- persistenza strutturata dei dati in JSON.
+**Gestione Partita e Profilazione**
+
+* Creazione di un nuovo discepolo, con personalizzazione del nome, dell'aspetto visivo e dell'ordine religioso di appartenenza (Classe).
+* Gestione completa del ciclo di vita di una sessione di gioco, supportata da un robusto sistema di salvataggio e caricamento dello stato in formato JSON.
+
+**Core Gameplay e Dialoghi**
+
+* Caricamento dinamico di livelli e scenari narrativi basati su dati testuali esterni.
+* Gestione del gameplay suddiviso in fasi, in cui l'utente interagisce con gli NPC selezionando le risposte teologiche e scritturali più pertinenti.
+* Sistema di navigazione fluido tra le diverse schermate JavaFX, rigorosamente isolato dalla logica di dominio.
+
+**Economia e Progressione**
+
+* Valutazione delle risposte e conseguente assegnazione di ricompense basate sulle tre virtù teologali (Fede, Speranza e Carità).
+* Sistema di progressione che traccia il completamento dei livelli e calcola le statistiche globali del giocatore.
+* Implementazione di un Negozio virtuale (Shop) in cui investire i punti virtù accumulati per sbloccare nuovi testi sacri e accedere ai livelli avanzati.
