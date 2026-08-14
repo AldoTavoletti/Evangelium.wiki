@@ -2,23 +2,10 @@
 
 Le evoluzioni più significative e realistiche per Evangelium riguardano principalmente la crescita del sistema narrativo e della progressione del giocatore, senza dover cambiare l’architettura di base.
 
-- Nuove campagne e nuovi livelli
-  - aggiunta di nuove storie, nuovi NPC e nuovi problemi spirituali;
-  - ampliamento delle categorie tematiche già previste;
-  - introduzione di livelli più complessi e più profondi.
-
-- Percorsi narrativi alternativi
-  - scelte che aprono ramificazioni diverse nella storia;
-  - conseguenze persistenti sulle relazioni con i personaggi;
-  - finali o evoluzioni differenti in base alle decisioni del giocatore.
-
-- Specializzazione del personaggio
-  - nuove abilità o bonus legati all’ordine religioso scelto;
-  - progressione del discepolo in ruoli più specifici;
-  - miglioramento delle statistiche in base alle virtù accumulate.
-
-- Economia e Shop più articolati
-  - libri rari o esclusivi;
-  - nuovi tipi di oggetti e contenuti oltre ai testi sacri;
-  - prezzi dinamici o offerte temporanee;
-  - investimenti strategici tra risorse immediate e progressione a lungo termine.
+- aggiunta di nuove storie, nuovi NPC e nuovi problemi spirituali;
+- creazione di livelli più complessi, in cui i dialoghi dell'NPC dipendono dalle risposte precedenti;
+- aggiunta di altri perk speciali che variano in base all'ordine religioso scelto;
+- aggiunta di statistiche più interessanti, come ad esempio il numero di risposte BAD in una certa categoria di livelli, o determinare in quale categoria il discepolo è stato più bravo;
+- possibilità di personalizzare ancor di più il proprio percorso, andando a selezionare sin dal principio i libri delle Scritture di cui si vuole disporre, e modificando le risposte disponibili nei livelli di conseguenza;
+- aggiungere una modalità hardcore in cui non è possibile perdere neanche un livello, pena la terminazione della partita;
+- possibilità di utilizzare le virtù acquisite per acquistare un suggerimento, o una quarta opzione di risposta, durante un livello. 
