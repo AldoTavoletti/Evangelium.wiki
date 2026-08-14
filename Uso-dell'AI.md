@@ -21,8 +21,8 @@ Evangelium possiede una forte componente narrativa basata su complessi alberi di
 
 In fase di debugging, l'AI è stata interrogata per analizzare stack trace complessi o comportamenti anomali di Gradle e JavaFX (come discusso nella sezione Troubleshooting). Sul fronte visivo, l'AI ha fornito consulenza sulla stesura dei fogli di stile CSS associati ai layout FXML, suggerendo proprietà e selettori ottimali per gestire in modo reattivo componenti come ScrollPane, liste e layout dinamici.
 
-5. Redazione della Documentazione
-L'intelligenza artificiale è stata impiegata come strumento di supporto anche per la stesura della documentazione di progetto, inclusi il file README e le pagine di questa Wiki. L'AI ha generato le bozze testuali iniziali a partire dalle direttive fornite e dall'analisi del codice sorgente. Tuttavia, ogni testo prodotto è stato accuratamente revisionato, corretto e riadattato personalmente ove necessario, per garantire la massima fedeltà alle scelte progettuali reali.
+### 5. Redazione della Documentazione
+L'intelligenza artificiale è stata impiegata come strumento di supporto anche per la stesura di alcune parti della documentazione di progetto, inclusi il file README e la bozza di alcune pagine di questa wiki. Tuttavia il contenuto è stato rivisionato, adattato, e in molte parti completamente sostituito dalla mia analisi personale. 
 
 ## Il Confine tra Automazione e Autorialità
 
