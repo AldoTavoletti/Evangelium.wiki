@@ -190,7 +190,7 @@ Si occupa di mantenere il contesto attuale della sessione, sia per il `Game` in 
 - `ImageUtils`: classe di utilità per caricare un immagine.
 - `SyntaxValidator`: interfaccia per la validazione di una stringa.
 
-### `resources` e Data-Driven Design
+## `resources` e Data-Driven Design
 
 La cartella `src/main/resources` non contiene codice eseguibile, ma ospita il nucleo dei contenuti narrativi e visivi, concretizzando un approccio architetturale Data-Driven.
 
