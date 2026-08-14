@@ -1,54 +1,38 @@
+# Design Pattern, SOLID e Clean Code
+
+Il progetto Evangelium è stato ingegnerizzato seguendo rigorosamente i principi architetturali orientati agli oggetti e le metriche di qualità del software note come Clean Code. L’obiettivo è garantire un sistema comprensibile, manutenibile e resistente all’evoluzione del prodotto.
+
 ## Principi SOLID
 
-### 1. Single Responsibility Principle (SRP)
-Ogni componente del sistema ha una responsabilità ben definita e non accumula molteplici motivi di cambiamento. I controller, ad esempio, gestiscono la navigazione e l’interazione con la vista, ma non decidono la logica di business; i servizi sono specializzati in funzioni precise come l’avvio di una partita o l’elaborazione della ricompensa di un livello; i repository si occupano esclusivamente della persistenza. Anche i modelli di dominio sono coerenti con questa idea: `DiscipleData` descrive il profilo del personaggio, `GameState` rappresenta lo stato di progressione, `Virtues` formalizza il sistema di punti. Un cambiamento della UI non dovrebbe influenzare il modello; un cambiamento del sistema di salvataggio non dovrebbe obbligare a modificare la logica di gameplay.
+L'architettura del sistema è stata guidata dall'applicazione dei cinque principi fondamentali della programmazione a oggetti:
 
-### 2. Open/Closed Principle (OCP)
-Il sistema è aperto all’estensione e chiuso alla modifica. In pratica, è possibile aggiungere nuovi servizi, nuovi cataloghi o nuovi tipi di risorsa senza dover rifare l’intero sistema. L’uso di interfacce come `GameStarter`, `LevelStarter`, `BookCatalog`, `GameRepository` e `ViewRouter` permette di introdurre implementazioni specifiche senza cambiare il contratto già definito. Ad esempio, il sistema di navigazione tra scene è astratto e implementato da `SceneManager`, ma l’applicazione può facilmente estendere le route o cambiare il comportamento di rendering senza alterare il resto dell’architettura. Lo stesso vale per i modelli di livello e i servizi di calcolo: il comportamento del gioco può essere esteso senza toccare il codice cliente che lo usa.
+**1. Single Responsibility Principle (SRP)**
+Ogni componente del sistema possiede una singola responsabilità ben definita e, di conseguenza, ha un solo motivo per cambiare. Questa netta separazione è evidente in classi come `LevelSaver`, `LevelStarter` o `LevelRewardsCalculator`. Nei casi in cui è necessaria una logica più complessa, intervengono classi come `GameplayService`: quest'ultima non implementa logiche di calcolo o salvataggio, ma funge esclusivamente da orchestratore, delegando il lavoro ai servizi di competenza ricevuti come dipendenza.
 
-### 3. Liskov Substitution Principle (LSP)
-I sottotipi del sistema sostituiscono correttamente i tipi base senza compromettere la correttezza del programma. Le implementazioni concrete dei servizi e dei repository sono progettate per rispettare esattamente il contratto delle interfacce. Una `GameStarterImpl` non aggiunge precondizioni arbitrarie o vincoli incompatibili rispetto all’interfaccia generale; una `SceneManager` implementa il router senza alterare la semantica dell’astrazione sottostante. In un sistema così costruito, è possibile sostituire un’implementazione con un’altra senza alterare il comportamento atteso. Questo è cruciale soprattutto nel layer di persistenza e nella navigazione, dove la flessibilità del sistema dipende dalla piena compatibilità delle implementazioni.
+**2. Open/Closed Principle (OCP)**
+Il sistema è aperto all’estensione ma chiuso alla modifica. È possibile introdurre nuove funzionalità senza alterare il codice esistente. L’uso di interfacce come `GameStarter`, `LevelStarter`, `LevelCatalog` e `ViewRouter` garantisce che l'aggiunta di una nuova meccanica richieda semplicemente la creazione di una nuova classe concreta, senza invalidare i contratti già definiti. Ad esempio, il routing dell'interfaccia è astratto e implementato da `SceneManager`: è possibile aggiungere nuove schermate o cambiare le animazioni di transizione senza dover modificare i controller che ne fanno richiesta.
 
-### 4. Interface Segregation Principle (ISP)
-L’architettura evita interfacce gigantesche e poco specializzate: i contratti sono progettati per rappresentare un comportamento specifico e minimale. Non esiste un’interfaccia monolitica che riunisca tutte le possibili responsabilità del gioco; invece, le diverse componenti espongono solo ciò di cui hanno bisogno. `GameState` si occupa del progresso del gioco e dell’inventario; `LevelProvider` fornisce il livello attivo; `GameProvider` fornisce il contesto di sessione attuale; `BookCatalog` espone solo l’accesso ai libri. Questa scelta riduce il carico cognitivo dei client e previene dipendenze inutili. In breve, le classi non sono costrette a implementare metodi che non usano.
+**3. Liskov Substitution Principle (LSP)**
+I sottotipi del sistema possono sostituire i tipi base senza compromettere la correttezza del programma. Le implementazioni concrete sono progettate per rispettare fedelmente la semantica delle interfacce. L'implementazione `GameStarterImpl` non aggiunge precondizioni arbitrarie rispetto a quelle previste da `GameStarter`. Questo principio si rivela cruciale soprattutto nel layer di persistenza (`JsonGameRepository` in relazione a `GameRepository`), garantendo che eventuali futuri sistemi di salvataggio (es. su database) possano essere integrati in totale sicurezza.
 
-### 5. Dependency Inversion Principle (DIP)
-Il principio di inversione delle dipendenze è forse il più evidente nell’architettura di Evangelium. Il dominio non dipende dalla UI, ma da astrazioni. I controller si appoggiano a servizi e session manager, non a implementazioni concrete di filesystem o di JavaFX. I servizi fanno riferimento a interfacce di repository e provider, e il Composition Root decide quali implementazioni concretizzare. In questo modo, la logica applicativa è indipendente dalla tecnologia di presentazione e dalla strategia di persistenza. È quindi possibile testare il dominio in isolamento o sostituire una implementazione concreta senza toccare il codice del comportamento applicativo.
+**4. Interface Segregation Principle (ISP)**
+L’architettura evita interfacce monolitiche e dispersive: i contratti espongono un comportamento specifico e minimale. Non esiste un’unica interfaccia globale che gestisca l'intero stato del gioco. Al contrario, `GameState` gestisce il progresso, `LevelProvider` espone unicamente il livello attivo, `GameProvider` incapsula il contesto di sessione e `ShopService` maschera la complessità dell'acquisto di risorse. In questo modo, le classi client non sono mai costrette a dipendere da metodi che non utilizzano, riducendo il carico cognitivo e i rischi di accoppiamento.
 
-## Clean Code
+**5. Dependency Inversion Principle (DIP)**
+Il principio di inversione delle dipendenze è il pilastro fondante di Evangelium. Il dominio non dipende mai dalla UI o dal file system, ma solo da astrazioni. I controller comunicano con interfacce di servizio, non con le loro implementazioni. È compito esclusivo del *Composition Root* decidere quali implementazioni concrete iniettare al momento dell'avvio. Questa netta inversione garantisce l'isolamento della logica applicativa, consentendo di testare il dominio in totale autonomia.
 
-Il progetto Evangelium è costruito con attenzione a quelle pratiche di scrittura del codice che Robert C. Martin ha reso centrali nel suo pensiero su “Clean Code”: leggibilità, coesione, discipline di naming, riduzione della complessità e responsabilità ben definite. L’obiettivo non è soltanto far sì che il software compili, ma che sia comprensibile, manutenibile e resistente all’evoluzione del prodotto.
+## Clean Code e Qualità del Software
 
-### Nomi chiari e coerenti
+Oltre ai principi strutturali, il codice sorgente rispetta le best practice di scrittura pulita e leggibile:
 
-Uno degli aspetti più evidenti è la scelta di nomi espliciti e coerenti per classi, interfacce, metodi e variabili. I nomi non sono mai generici o ambigui, ma descrivono il ruolo della componente in modo immediato. Ad esempio, classi come `GameStarterImpl`, `SceneManager`, `ShopServiceImpl`, `LevelRewardsCalculatorImpl` e `ResourceRegistryImpl` comunicano in modo diretto la responsabilità dell’oggetto, senza necessità di commenti esplicativi prolissi. Lo stesso vale per i metodi: `startNewGame`, `switchScene`, `recordLevelScore`, `loadResources`, `canAfford` descrivono il comportamento in modo leggibile e senza ambiguità.
+**Nomenclatura esplicita e coerente**
+La scelta dei nomi per classi, metodi e variabili riflette in modo diretto il ruolo del componente, rendendo superflui i commenti esplicativi. Classi come `SceneManager`, `ShopServiceImpl` o `ResourceRegistryImpl` dichiarano immediatamente la propria natura. Lo stesso rigore è applicato ai metodi: azioni come `startNewGame`, `switchScene`, `recordLevelScore` o `canAfford` descrivono il comportamento in modo semantico e privo di ambiguità.
 
-La consapevolezza del naming è fondamentale in un progetto che combina modelli del dominio, servizio di applicazione, persistenza e interfaccia grafica. Un buon nome riduce il costo cognitivo: il lettore non deve indovinare il significato della classe, ma lo comprende direttamente dal codice.
+**Funzioni brevi e focalizzate**
+Le operazioni sono suddivise in passi logici e circoscritti. La logica di setup della partita, il caricamento di un livello o la gestione del negozio non sono ammassati in metodi chilometrici, ma distribuiti in funzioni brevi e specializzate. Questo approccio favorisce enormemente il debugging e abbassa drasticamente il rischio di introdurre regressioni durante lo sviluppo.
 
-### Funzioni piccole e testuali
+**Gestione dei null e programmazione difensiva**
+Il codice adotta una rigorosa validazione esplicita degli input. L'utilizzo di controlli null e condizioni di guardia (*guard clauses*) all'inizio dei metodi previene l'insorgere di stati inconsistenti. Questa programmazione difensiva è essenziale in un sistema basato sulla Dependency Injection e sul caricamento dinamico di file JSON, poiché garantisce che eventuali errori vengano intercettati immediatamente alla radice, senza propagarsi in logiche profonde del dominio.
 
-Un altro principio cardine del Clean Code è la dimensione delle funzioni: piccole, specializzate e con un solo scopo chiaro. Lo sviluppo del progetto evita metodi troppo lunghi e densi di responsabilità. Le operazioni sono divise in passi logici, ciascuno facente parte di un’astrazione più ampia. Ad esempio, la logica di setup della partita, il caricamento di un livello, il calcolo delle ricompense o la gestione dello shop sono distribuiti tra servizi dedicati, piuttosto che accumulati in un’unica classe centralizzata.
-
-Questa scelta non è solo estetica: rende il codice più facile da provare, da correggere e da estendere. Quando una funzione svolge un solo compito, è più semplice verificare il suo comportamento singolarmente e introdurre modifiche senza rischi di regressione.
-
-### Coesione e responsabilità unica
-
-Il principio della responsabilità unica è stato seguito in modo rigoroso. Le classi non cercano di occuparsi di tutto contemporaneamente. La persistenza, la navigazione, i controller, i servizi di dominio e i modelli del gioco sono separati in layer distinti e ciascuno presenta un insieme di responsabilità omogeneo.
-
-In questo modo, una modifica al sistema di salvataggio non impatta automaticamente sulla UI; una variazione del gameplay non richiede di toccare la struttura di navigazione; una modifica del modello di dialoghi non richiede la riscrittura del controller. Il codice è quindi robusto all’evoluzione del prodotto e più coerente dal punto di vista architetturale.
-
-### Commenti mirati e documentazione utile
-
-Il progetto evita l’uso eccessivo di commenti. I commenti non sostituiscono la chiarezza del codice, ma lo supportano solo quando necessario per chiarire un punto di design o un vincolo tecnico. La documentazione è dunque più spesso implicita nel nome delle classi e dei metodi, e non dispersa in descrizioni ripetitive. Questa è una scelta coerente con il Clean Code: un buon codice tende a essere autoesplicativo, mentre i commenti sono riservati a casi particolari, come adattamenti di librerie o regole non banali.
-
-### Gestione dei null e validazioni esplicite
-
-Un’altra tecnica adottata è la validazione esplicita degli input. Il codice usa controlli null e condizioni di guardia quasi sempre in modo chiaro e immediato, evitando stati inconsistenti e errori difficili da rintracciare. Questo tipo di programmazione difensiva è essenziale in un sistema con molte dipendenze: ogni componente verifica precondizioni, e la responsabilità di costruzione delle entità avviene in modo controllato.
-
-Questo riduce la probabilità di errori runtime e rende il codice più affidabile, soprattutto in presenza di componenti instanziati tramite dependency injection o caricati dinamicamente da file JSON.
-
-### Leggibilità e struttura
-
-La leggibilità del codice è ottenuta anche da scelte come il rispetto di una struttura costante, una gerarchia chiara dei package e una distribuzione ordinata dei concetti. Il codice è scritto in modo lineare, senza artifici eccessivi, e gli interfacce sono organizzate in modo funzionale. Il lettore è guidato dal contesto e dal nome delle componenti, senza dover decifrare livelli eccessivi di astrazione.
-
-In definitiva, Evangelium riflette gli insegnamenti di Robert C. Martin: un codice pulito è scritto per essere letto, compreso e modificato, non solo per essere eseguito. La cura nella scelta dei nomi, la suddivisione delle responsabilità, la validazione delle precondizioni e la leggibilità complessiva trasformano il progetto in un esempio di software ben progettato, in cui la forma del codice è coerente con la forma del pensiero architetturale.
+**Documentazione implicita e commenti mirati**
+Seguendo la filosofia del Clean Code, il progetto limita l'uso dei commenti. Un codice ben strutturato tende a essere autoesplicativo grazie ai nomi scelti e all'isolamento delle logiche. I commenti testuali e la Javadoc sono stati riservati esclusivamente per descrivere i contratti delle interfacce pubbliche, spiegare vincoli tecnici non banali o documentare il formato atteso delle risorse esterne.
