@@ -2,24 +2,6 @@
 
 Questa pagina descrive la struttura logica del progetto Evangelium, con particolare attenzione alle funzionalità implementate e ai ruoli dei componenti principali. L’obiettivo è fornire una lettura chiara del sistema, senza scendere nel dettaglio di ogni singola classe, ma evidenziando la responsabilità di ciascun layer e il modo in cui essi cooperano per costruire l’applicazione.
 
-## Panoramica funzionale
-
-Evangelium è un RPG narrativo testuale in cui il giocatore interpreta un discepolo e accompagna altri personaggi attraverso crisi spirituali, dubbi morali e tensioni interiori. Il sistema è organizzato in quattro blocchi fondamentali:
-
-- creazione del profilo del personaggio;
-- navigazione tra schermate e menu;
-- gestione del gameplay e dei livelli;
-- persistenza dello stato di gioco e gestione dei contenuti.
-
-L’architettura è costruita per separare:
-
-- il dominio applicativo (modelli, servizi, sessioni);
-- la vista (JavaFX, FXML e CSS);
-- la persistenza (JSON e filesystem);
-- la navigazione tra schermate.
-
-Il risultato è un sistema modulare, leggibile e facilmente estendibile.
-
 ## Struttura dei pacchetti
 
 ### `it.unicam.cs.mpgc.rpg129852`
@@ -293,9 +275,3 @@ Il progetto implementa un insieme coerente di funzionalità:
 - sblocco dei livelli in base ai libri posseduti;
 - calcolo di statistiche del giocatore e riepilogo della partita;
 - persistenza strutturata dei dati in JSON.
-
-## Conclusione
-
-Evangelium è costruito secondo una logica chiara e coerente: il dominio è separato dalla UI, le funzionalità sono organizzate in servizi, i controller agiscono come tramite tra vista e sistema, e i contenuti sono trattati come dati esterni. La struttura dei pacchetti riflette proprio questa idea: responsabilità distinte, dipendenze controllate, buon livello di coesione e una forte separazione tra contenuto, logica di business e presentazione.
-
-Questo approccio rende il codice leggibile, testabile e facilmente estendibile, e consente di aggiungere nuovo contenuto o nuove funzionalità senza smontare l’intera architettura del progetto.
