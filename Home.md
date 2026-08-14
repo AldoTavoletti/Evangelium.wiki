@@ -6,7 +6,7 @@ Evangelium è un RPG testuale in cui vesti i panni di un discepolo, e l'ordine r
 
 1. [[Architettura di Sistema]]
 2. [[Modello di Gioco e Ruoli]]
-3. [[Struttura dei pacchetti, Funzionalità e Responsabilità]]
+3. [[Struttura dei pacchetti e Responsabilità]]
 4. [Persistenza e Data-Driven Design](Persistenza-e-Data‐Driven-Design)
 5. [[Possibili Sviluppi Futuri]]
 6. [[Principi SOLID e Clean Code]]
