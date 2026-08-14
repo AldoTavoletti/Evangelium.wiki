@@ -1,6 +1,6 @@
 # Struttura dei pacchetti, Funzionalità e Responsabilità
 
-Questa pagina descrive la struttura logica del progetto Evangelium, con particolare attenzione alle funzionalità implementate e alle responsabilità dei componenti principali. L’obiettivo è fornire una lettura chiara del sistema, senza scendere nei dettagli inutili di ogni singola classe, ma evidenziando i ruoli che ciascun layer svolge all’interno dell’applicazione.
+Questa pagina descrive la struttura logica del progetto Evangelium, con particolare attenzione alle funzionalità implementate e alle responsabilità dei componenti principali. L’obiettivo è fornire una lettura chiara del sistema, senza scendere nei dettagli inutili di ogni singola classe, ma evidenziando i ruoli che ciascun layer svolge all’interno dell’applicazione. È anche possibile consultare i javadocs all'interno del codice.
 
 ## Struttura dei pacchetti
 
