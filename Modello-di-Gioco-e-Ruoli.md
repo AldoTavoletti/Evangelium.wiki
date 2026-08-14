@@ -1,5 +1,3 @@
-Ecco una versione rielaborata, asciutta e diretta. Ho rimosso le divagazioni sul game design (il "perché" funziona) e le giustificazioni filosofiche, concentrando il testo esclusivamente sulle meccaniche: come si gioca, come funziona la progressione e come interagiscono le variabili di gioco.
-
 # Modello di Gioco e Ruoli
 
 Evangelium è un RPG narrativo basato su alberi di dialogo. Il giocatore interpreta un discepolo incaricato di curare le crisi spirituali degli NPC attraverso scelte conversazionali. La progressione si basa interamente sulla corretta selezione delle risposte e sulla gestione delle risorse accumulate.
