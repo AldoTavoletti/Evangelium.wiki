@@ -4,15 +4,16 @@ Questa pagina descrive la struttura logica del progetto Evangelium, con particol
 
 ## Struttura dei pacchetti
 
+* `Main`: classe principale dell’applicazione JavaFX; avvia il sistema chiamando `AppAssembler`.
+
 ### `bootstrap`
 
 Questo pacchetto ospita il punto di ingresso dell’applicazione e la costruzione del grafo delle dipendenze.
 
-* `Main`: classe principale dell’applicazione JavaFX; avvia il sistema tramite il Composition Root.
-* `AppAssembler`: assemblatore principale. Qui si costruiscono repository, service, cataloghi, session manager, controller factory e router.
-* `ControllerFactory`: factory personalizzata per creare i controller JavaFX con dipendenze esterne.
+* `AppAssembler`: assemblatore principale, funge da Composition Root. Qui si costruiscono repository, service, cataloghi, session manager, controller factory e router.
 * `DomainFactory`: crea i servizi del dominio, come partite, livelli e gameplay.
 * `InfrastructureFactory`: crea la configurazione di Gson, i repository e i registry per le risorse JSON.
+* `ControllerFactory`: factory personalizzata per creare i controller JavaFX con dipendenze esterne.
 
 Responsabilità: centralizzare la configurazione del sistema per garantire che tutte le dipendenze siano istanziate in un punto unico, migliorando la testabilità e riducendo l’accoppiamento.
 
@@ -23,8 +24,8 @@ Costituisce il nucleo del dominio applicativo. Questo pacchetto ospita le entit�
 Classi principali:
 
 * `Game`: rappresenta una partita completa, includendo il `saveName` e il `GameState`.
-* `GameState` e `GameStateImpl`: gestiscono lo stato della partita, includendo l'inventario, i punteggi dei livelli e i dati del discepolo.
-* `DiscipleData`: rappresenta il profilo del personaggio: nome, ordine religioso, aspetto e virtù.
+* `GameState` e `GameStateImpl`: gestiscono lo stato della partita, includendo l'inventario, i punteggi dei livelli e il profilo del discepolo.
+* `DiscipleData`: rappresenta il profilo del discepolo: nome, ordine religioso, aspetto e virtù.
 * `Inventory` e `InventoryImpl`: modellano il bagaglio del giocatore, ovvero i testi sacri posseduti.
 * `Job`: enumerazione che rappresenta l’ordine religioso scelto dal discepolo.
 * `Level`: rappresenta un livello completo, composto dai metadati e dallo scenario narrativo.
@@ -235,6 +236,11 @@ La cartella `src/main/resources` non contiene codice eseguibile, ma ospita il nu
 
 Struttura principale:
 
+* `view/...`: contiene i file fxml.
+* `images/...`: contiene le immagini png.
+* `gif/...`: contiene le gif.
+* `fonts/...`: contiene i font dell'applicazione.
+* `css/...`: contiene i fogli di stile.
 * `data/books.json`: definisce il catalogo dei testi sacri sbloccabili.
 * `data/levels_metadata.json`: stabilisce l'elenco dei livelli, i requisiti di accesso e le ricompense previste.
 * `data/scripture.json`: funge da database per le citazioni sacre e i riferimenti scritturali.
